@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import readXlsxFile from 'read-excel-file';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   Search,
   Download,
@@ -201,19 +202,13 @@ const EmployeeManager: React.FC<EmployeeManagerProps> = ({
     return String(val).trim();
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      const data = evt.target?.result;
-      if (!data) return;
-
+    {
       try {
-        const wb = XLSX.read(data, { type: 'array', cellDates: true });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1 }) as unknown[][];
+        const aoa = (await readXlsxFile(file)) as unknown[][];
 
         let headerRowIndex = 0;
         const potentialNameHeaders = ['الاسم الكامل', 'الاسم', 'اسم الموظف', 'full name', 'fullname', 'name'];
@@ -227,14 +222,21 @@ const EmployeeManager: React.FC<EmployeeManagerProps> = ({
           }
         }
 
-        const jsonOpts: XLSX.Sheet2JSONOpts = { defval: '' };
-        if (headerRowIndex > 0) {
-          const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
-          range.s.r = headerRowIndex;
-          jsonOpts.range = range;
+        const headerRow = (aoa[headerRowIndex] || []).map((cell) => String(cell ?? '').trim());
+        const jsonData: Record<string, unknown>[] = [];
+        for (let i = headerRowIndex + 1; i < aoa.length; i++) {
+          const sourceRow = aoa[i];
+          if (!sourceRow || sourceRow.length === 0) continue;
+          const rowObject: Record<string, unknown> = {};
+          let hasValue = false;
+          headerRow.forEach((header, columnIndex) => {
+            if (!header) return;
+            const cell = sourceRow[columnIndex];
+            rowObject[header] = cell === null || cell === undefined ? '' : cell;
+            if (cell !== null && cell !== undefined && String(cell).trim() !== '') hasValue = true;
+          });
+          if (hasValue) jsonData.push(rowObject);
         }
-
-        const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, jsonOpts);
         const preview: ImportPreview = {
           newEmployees: [],
           duplicateMatches: [],
@@ -371,8 +373,7 @@ const EmployeeManager: React.FC<EmployeeManagerProps> = ({
       }
 
       if (fileInputRef.current) fileInputRef.current.value = '';
-    };
-    reader.readAsArrayBuffer(file);
+    }
   };
 
   const confirmImport = () => {
@@ -440,10 +441,11 @@ const EmployeeManager: React.FC<EmployeeManagerProps> = ({
         : '';
       return row;
     });
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Employees');
-    XLSX.writeFile(wb, `archaeology_employees_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(
+      exportData,
+      `archaeology_employees_${getTodayStr()}.xlsx`,
+      'Employees'
+    );
     onToast('success', lang === 'ar' ? 'تم تصدير سجل الموظفين بنجاح.' : 'Employees exported successfully.');
   };
 
@@ -466,10 +468,7 @@ const EmployeeManager: React.FC<EmployeeManagerProps> = ({
       [REVERSE_HEADERS_MAP['defaultShiftMode']]: 'قياسي',
       [REVERSE_HEADERS_MAP['geofenceRadiusOverrideMeters']]: '',
     };
-    const ws = XLSX.utils.json_to_sheet([sampleRow]);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Template');
-    XLSX.writeFile(wb, 'employees_import_template.xlsx');
+    void exportRowsToXlsx([sampleRow], 'employees_import_template.xlsx', 'Template');
   };
 
   const handleOpenCreate = () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   Calendar,
   CalendarDays,
@@ -245,10 +245,7 @@ const RequestsHub: React.FC<RequestsHubProps> = ({
         [lang === 'ar' ? 'ملاحظات' : 'Notes']: ex.notes || '',
       };
     });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'ExitPermits');
-    XLSX.writeFile(wb, `exit_permits_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(rows, `exit_permits_${getTodayStr()}.xlsx`, 'ExitPermits');
     onToast('success', lang === 'ar' ? 'تم تصدير كشف أذون الخروج بنجاح.' : 'Exit permits exported.');
   };
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import { Download, Search, AlertTriangle, CheckCircle2, Clock, Users } from 'lucide-react';
 import { Employee, Language, SystemSettings, Vacation } from '../types';
 import { t } from '../i18n';
@@ -92,10 +92,11 @@ const LeaveBalancesView: React.FC<LeaveBalancesViewProps> = ({
       [t(lang, 'remainingDays')]: s.remainingDays,
       [t(lang, 'utilizationCol')]: `${s.utilizationPercent}%`,
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, `Balances_${selectedYear}`);
-    XLSX.writeFile(wb, `leave_balances_${selectedYear}_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(
+      rows,
+      `leave_balances_${selectedYear}_${getTodayStr()}.xlsx`,
+      `Balances_${selectedYear}`
+    );
     onToast('success', lang === 'ar' ? 'تم تصدير جدول أرصدة الإجازات.' : 'Leave balances exported.');
   };
 

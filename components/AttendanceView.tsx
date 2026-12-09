@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   AlertTriangle,
   Building2,
@@ -660,10 +660,11 @@ const AttendanceView: React.FC<AttendanceViewProps> = ({
       };
     });
 
-    const ws = XLSX.utils.json_to_sheet(exportRows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
-    XLSX.writeFile(wb, `attendance_records_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(
+      exportRows,
+      `attendance_records_${getTodayStr()}.xlsx`,
+      'Attendance'
+    );
     onToast(
       'success',
       lang === 'ar' ? 'تم تصدير كشف الحضور والانصراف إلى Excel بنجاح.' : 'Attendance sheet exported to Excel.'

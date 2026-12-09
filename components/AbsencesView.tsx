@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   AlertTriangle,
   Calendar,
@@ -208,10 +208,7 @@ const AbsencesView: React.FC<AbsencesViewProps> = ({
         [lang === 'ar' ? 'سُجّل بواسطة' : 'Recorded By']: rec.recordedBy,
       };
     });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Absences');
-    XLSX.writeFile(wb, `absences_records_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(rows, `absences_records_${getTodayStr()}.xlsx`, 'Absences');
     onToast('success', lang === 'ar' ? 'تم تصدير كشف الغياب بنجاح.' : 'Absences exported to Excel.');
   };
 

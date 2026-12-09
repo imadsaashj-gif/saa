@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   AlertTriangle,
   Calendar,
@@ -156,11 +156,8 @@ const EmployeeViolationsView: React.FC<EmployeeViolationsViewProps> = ({
       [lang === 'ar' ? 'الحالة' : 'Status']: synced.status,
       [lang === 'ar' ? 'تمت المراجعة بواسطة' : 'Reviewed By']: record.reviewedBy || '',
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Violations');
     const todayStr = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(wb, `attendance_violations_${todayStr}.xlsx`);
+    void exportRowsToXlsx(rows, `attendance_violations_${todayStr}.xlsx`, 'Violations');
     onToast('success', lang === 'ar' ? 'تم تصدير كشف المخالفات بنجاح.' : 'Violations exported to Excel.');
   };
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   CheckCircle2,
   Clock,
@@ -138,10 +138,11 @@ const SubstituteExceptionsView: React.FC<SubstituteExceptionsViewProps> = ({
         [lang === 'ar' ? 'المعتمد' : 'Approved By']: ex.approvedBy || '',
       };
     });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Exceptions');
-    XLSX.writeFile(wb, `substitute_exceptions_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(
+      rows,
+      `substitute_exceptions_${getTodayStr()}.xlsx`,
+      'Exceptions'
+    );
     onToast('success', lang === 'ar' ? 'تم تصدير طلبات الاستثناء بنجاح.' : 'Exception requests exported.');
   };
 

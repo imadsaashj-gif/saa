@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -496,10 +496,11 @@ const VacationManager: React.FC<VacationManagerProps> = ({
       return row;
     });
 
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Vacations');
-    XLSX.writeFile(wb, `archaeology_vacations_${getTodayStr()}.xlsx`);
+    void exportRowsToXlsx(
+      exportData,
+      `archaeology_vacations_${getTodayStr()}.xlsx`,
+      'Vacations'
+    );
     onToast('success', lang === 'ar' ? 'تم تصدير سجل الإجازات بنجاح.' : 'Vacations exported.');
   };
 
