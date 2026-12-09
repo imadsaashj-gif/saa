@@ -1,4 +1,4 @@
-import writeXlsxFile from 'write-excel-file';
+import writeXlsxFile from 'write-excel-file/browser';
 
 export type ExportCellValue = string | number | boolean | Date | null | undefined;
 
