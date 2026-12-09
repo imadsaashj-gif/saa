@@ -20,5 +20,5 @@ export async function exportRowsToXlsx(
   const columns = headers.map((header) => ({
     width: Math.min(42, Math.max(12, header.length + 6)),
   }));
-  await writeXlsxFile(data, { columns, sheet: sheetName, fileName });
+  await writeXlsxFile(data, { columns, sheet: sheetName }, { fileName });
 }
