@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import readXlsxFile from 'read-excel-file/browser';
+import { readSheet } from 'read-excel-file/browser';
 import { exportRowsToXlsx } from '../utils/excelExport';
 import {
   Search,
@@ -208,7 +208,7 @@ const EmployeeManager: React.FC<EmployeeManagerProps> = ({
 
     {
       try {
-        const aoa = (await readXlsxFile(file)) as unknown[][];
+        const aoa = (await readSheet(file)) as unknown[][];
 
         let headerRowIndex = 0;
         const potentialNameHeaders = ['الاسم الكامل', 'الاسم', 'اسم الموظف', 'full name', 'fullname', 'name'];
