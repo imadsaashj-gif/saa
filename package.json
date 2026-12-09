@@ -23,7 +23,7 @@
     "recharts": "^3.7.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
